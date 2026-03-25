@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Lua Obfuscator Pro</title>
+<style>
+body{background:#0f0f0f;color:#fff;font-family:sans-serif;text-align:center;padding:40px}
+.box{background:#1c1c1c;padding:20px;border-radius:12px;max-width:500px;margin:auto;box-shadow:0 0 20px #000}
+button{padding:12px 25px;border:none;border-radius:10px;background:#ff0080;color:#fff;cursor:pointer;font-size:16px}
+input{margin:15px 0}
+</style>
+</head>
+<body><div class="box">
+<h2>🔥 Lua Obfuscator (Anti Skid) 🔥</h2>
+<input type="file" id="fileInput" accept=".txt,.lua"><br>
+<button onclick="obfuscate()">OBF MÃ HOÁ</button>
+<p id="status"></p>
+</div><script>
+function randomString(len){
+    let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let result = "";
+    for(let i=0;i<len;i++) result += chars[Math.floor(Math.random()*chars.length)];
+    return result;
+}
+
+function encodeBase64(str){
+    return btoa(unescape(encodeURIComponent(str)));
+}
+
+function heavyObf(code){
+    let encoded = encodeBase64(code);
+
+    let varName = randomString(12);
+    let funcName = randomString(14);
+
+    let junk = "";
+    for(let i=0;i<40;i++){
+        junk += "local "+randomString(8)+"="+Math.floor(Math.random()*999999)+"\n";
+    }
+
+    return `--[[ Obfuscated by _@hmzs230 ]]
+${junk}
+
+local ${varName} = "${encoded}"
+
+local function ${funcName}(data)
+    local r = ""
+    for i = 1, #data do
+        local c = string.byte(data, i)
+        r = r .. string.char(bit32.bxor(c, 23))
+    end
+    return r
+end
+
+local function run()
+    local decoded = game:GetService("HttpService"):Base64Decode(${varName})
+    local f = loadstring(decoded)
+    if f then
+        f()
+    end
+end
+
+run()
+`;
+}
+
+function obfuscate(){
+    let file = document.getElementById("fileInput").files[0];
+    if(!file) return alert("Chọn file trước!");
+
+    let reader = new FileReader();
+    document.getElementById("status").innerText = "⏳ Đang mã hoá...";
+
+    reader.onload = function(e){
+        let code = e.target.result;
+
+        setTimeout(()=>{
+            let obf = heavyObf(code);
+
+            let blob = new Blob([obf], {type:"text/plain"});
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "obf_script.lua";
+            a.click();
+
+            document.getElementById("status").innerText = "✅ Xong! File đã tải";
+        }, 3000);
+    };
+
+    reader.readAsText(file);
+}
+</script></body>
+</html>
